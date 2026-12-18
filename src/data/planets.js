@@ -1,0 +1,12 @@
+// Non-translatable planet data: visual scale, motion and rendering hints.
+// All human-readable text lives in src/i18n/locales/*.
+export const PLANETS = [
+  { id: 'mercury', kind: 'terrestrial', radius: 0.35, spin: 0.03, tilt: 0.03, fallback: '#8c857c', bumpScale: 1.6, atmosphere: null },
+  { id: 'venus', kind: 'terrestrial', radius: 0.62, spin: 0.025, tilt: 177.4, fallback: '#d9b97a', atmosphere: { color: '#f2c97d', halo: 0.55, rim: 0.5 } },
+  { id: 'earth', kind: 'terrestrial', radius: 0.65, spin: 0.12, tilt: 23.4, fallback: '#2f5f9e', clouds: true, bumpScale: 0.8, atmosphere: { color: '#5b9bff', halo: 1.0, rim: 0.9 } },
+  { id: 'mars', kind: 'terrestrial', radius: 0.45, spin: 0.118, tilt: 25.2, fallback: '#b5653e', bumpScale: 1.2, atmosphere: { color: '#e08a5c', halo: 0.35, rim: 0.3 } },
+  { id: 'jupiter', kind: 'gas', radius: 1.55, spin: 0.29, tilt: 3.1, fallback: '#c9a37c', atmosphere: { color: '#d9b48c', halo: 0.3, rim: 0.25 } },
+  { id: 'saturn', kind: 'gas', radius: 1.2, spin: 0.27, tilt: 26.7, fallback: '#d6bf8a', rings: true, atmosphere: { color: '#e6cf9a', halo: 0.3, rim: 0.25 } },
+  { id: 'uranus', kind: 'ice', radius: 0.85, spin: 0.17, tilt: 97.8, fallback: '#a3dbe3', atmosphere: { color: '#9fe3ee', halo: 0.7, rim: 0.6 } },
+  { id: 'neptune', kind: 'ice', radius: 0.82, spin: 0.18, tilt: 28.3, fallback: '#3e66c8', atmosphere: { color: '#4f7dff', halo: 0.8, rim: 0.7 } },
+];
