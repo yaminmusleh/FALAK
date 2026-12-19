@@ -15,7 +15,7 @@ const SUN_POSITION = SUN_DIR.clone().multiplyScalar(120).toArray();
  * The 3D world. It knows nothing about React context or translations: the UI layer
  * passes pre-translated `labels`, which keeps the scene and the interface separate.
  */
-export default function SpaceScene({ labels, quality, onSelect }) {
+export default function SpaceScene({ labels, quality, phase, selectedId, dir, onSelect, onHover, onArrive, onReturn }) {
   const size = useThree((s) => s.size);
   const { ready } = useTextureProgress();
 
@@ -43,11 +43,13 @@ export default function SpaceScene({ labels, quality, onSelect }) {
           position={layout.positions[p.id]}
           label={labels[p.id]}
           quality={planetQuality}
+          interactive={phase === 'overview'}
           onSelect={onSelect}
+          onHover={onHover}
         />
       ))}
 
-      <CameraRig overview={overview} ready={ready} />
+      <CameraRig overview={overview} positions={layout.positions} ready={ready} selectedId={selectedId} dir={dir} onArrive={onArrive} onReturn={onReturn} />
     </>
   );
 }

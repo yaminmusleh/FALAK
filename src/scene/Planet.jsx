@@ -1,8 +1,8 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, useCursor } from '@react-three/drei';
 import * as THREE from 'three';
-import { PITCH, SUN_DIR } from './constants.js';
+import { PITCH, SUN_DIR, focusStore } from './constants.js';
 import { usePlanetTextures } from '../textures/textureService.js';
 import { getRingTexture, RING_INNER, RING_OUTER } from '../textures/ringTexture.js';
 import Atmosphere from './Atmosphere.jsx';
@@ -14,11 +14,31 @@ const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const X_AXIS = new THREE.Vector3(1, 0, 0);
 const noRaycast = () => null;
 
-function Planet({ data, position, label, quality, onSelect }) {
+/** Darkens everything belonging to one planet (k=1 normal, k->0 black). Original values are remembered. */
+function applyDim(root, k) {
+  root.traverse((o) => {
+    const m = o.material;
+    if (!m) return;
+    const d = (m.userData.dim ??= {});
+    if (m.isShaderMaterial) {
+      const key = m.userData.dimKey;
+      if (!key) return;
+      d.base ??= m.uniforms[key].value;
+      m.uniforms[key].value = d.base * k;
+    } else if (m.color) {
+      d.color ??= m.color.clone();
+      m.color.copy(d.color).multiplyScalar(k);
+    }
+  });
+}
+
+function Planet({ data, position, label, quality, interactive, onSelect, onHover }) {
   const tex = usePlanetTextures(data.id);
   const [hovered, setHovered] = useState(false);
   useCursor(hovered);
 
+  const root = useRef();
+  const lastDim = useRef(0);
   const body = useRef();
   const clouds = useRef();
   const tilt = THREE.MathUtils.degToRad(data.tilt);
@@ -47,16 +67,27 @@ function Planet({ data, position, label, quality, onSelect }) {
     const d = Math.min(dt, 0.05);
     if (body.current) body.current.rotation.y += data.spin * d;
     if (clouds.current) clouds.current.rotation.y += data.spin * 1.12 * d;
+
+    // while another planet is focused, fade this one out (and hide it entirely once fully dimmed)
+    const dim = focusStore.id && focusStore.id !== data.id ? focusStore.t : 0;
+    if (dim !== lastDim.current && root.current) {
+      lastDim.current = dim;
+      root.current.visible = dim < 0.985;
+      if (root.current.visible) applyDim(root.current, 1 - dim * 0.93);
+    }
   });
+
+  useEffect(() => { if (!interactive) setHovered(false); }, [interactive]);
 
   const seg = quality.segments;
 
   return (
     <group
+      ref={root}
       position={position}
-      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
-      onPointerOut={() => setHovered(false)}
-      onClick={(e) => { e.stopPropagation(); onSelect?.(data.id); }}
+      onPointerOver={interactive ? (e) => { e.stopPropagation(); setHovered(true); onHover?.(data.id); } : undefined}
+      onPointerOut={interactive ? () => setHovered(false) : undefined}
+      onClick={interactive ? (e) => { e.stopPropagation(); onSelect?.(data.id); } : undefined}
     >
       <group rotation={[PITCH, 0, 0]}>
         <group rotation={[0, 0, tilt]}>
@@ -93,7 +124,7 @@ function Planet({ data, position, label, quality, onSelect }) {
         <meshBasicMaterial colorWrite={false} depthWrite={false} />
       </mesh>
 
-      {hovered && (
+      {hovered && interactive && (
         <Html center position={[0, hitRadius + 0.55, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
           <div className="planet-label">
             <span className="planet-label__name">{label.name}</span>

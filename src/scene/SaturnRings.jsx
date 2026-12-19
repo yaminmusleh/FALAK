@@ -55,6 +55,7 @@ export default function SaturnRings({ radius, texture, center, sunDir }) {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
+        userData: { dimKey: 'uBrightness' },
       }),
     [radius, texture, center, sunDir],
   );

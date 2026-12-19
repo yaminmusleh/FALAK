@@ -10,3 +10,17 @@ export const PLANETS = [
   { id: 'uranus', kind: 'ice', radius: 0.85, spin: 0.17, tilt: 97.8, fallback: '#a3dbe3', atmosphere: { color: '#9fe3ee', halo: 0.7, rim: 0.6 } },
   { id: 'neptune', kind: 'ice', radius: 0.82, spin: 0.18, tilt: 28.3, fallback: '#3e66c8', atmosphere: { color: '#4f7dff', halo: 0.8, rim: 0.7 } },
 ];
+
+// Scientific numbers (NASA planetary fact sheets). Language-neutral; formatted and labelled by the UI.
+// rotation = length of one day (one spin), orbit = length of one year; retro = spins backwards.
+// Moon counts keep rising for the giant planets; "+" means "at least" (moonsPlus).
+export const PLANET_STATS = {
+  mercury: { distanceMkm: 57.9, au: 0.39, diameterKm: 4879, rotation: { value: 58.6, unit: 'days' }, orbit: { value: 88, unit: 'days' }, tempC: 167, moons: 0, gravity: 3.7 },
+  venus: { distanceMkm: 108.2, au: 0.72, diameterKm: 12104, rotation: { value: 243, unit: 'days', retro: true }, orbit: { value: 225, unit: 'days' }, tempC: 464, moons: 0, gravity: 8.87 },
+  earth: { distanceMkm: 149.6, au: 1, diameterKm: 12742, rotation: { value: 24, unit: 'hours' }, orbit: { value: 365.25, unit: 'days' }, tempC: 15, moons: 1, gravity: 9.8 },
+  mars: { distanceMkm: 227.9, au: 1.52, diameterKm: 6779, rotation: { value: 24.6, unit: 'hours' }, orbit: { value: 687, unit: 'days' }, tempC: -65, moons: 2, gravity: 3.73 },
+  jupiter: { distanceMkm: 778.5, au: 5.2, diameterKm: 139820, rotation: { value: 9.9, unit: 'hours' }, orbit: { value: 11.9, unit: 'years' }, tempC: -110, moons: 115, moonsPlus: true, gravity: 24.79 },
+  saturn: { distanceMkm: 1432, au: 9.58, diameterKm: 116460, rotation: { value: 10.7, unit: 'hours' }, orbit: { value: 29.4, unit: 'years' }, tempC: -140, moons: 285, moonsPlus: true, gravity: 10.44 },
+  uranus: { distanceMkm: 2867, au: 19.2, diameterKm: 50724, rotation: { value: 17.2, unit: 'hours', retro: true }, orbit: { value: 84, unit: 'years' }, tempC: -195, moons: 29, gravity: 8.87 },
+  neptune: { distanceMkm: 4515, au: 30.05, diameterKm: 49244, rotation: { value: 16.1, unit: 'hours' }, orbit: { value: 164.8, unit: 'years' }, tempC: -200, moons: 16, gravity: 11.15 },
+};

@@ -14,6 +14,7 @@ export default function Atmosphere({ radius, config }) {
     }),
     [config],
   );
+  useMemo(() => { halo.userData.dimKey = 'uIntensity'; rim.userData.dimKey = 'uIntensity'; }, [halo, rim]);
   useEffect(() => () => { halo.dispose(); rim.dispose(); }, [halo, rim]);
 
   return (
