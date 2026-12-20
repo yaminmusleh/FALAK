@@ -14,6 +14,8 @@
   Link: <a href="https://falak-rcsv.onrender.com/">Visit FALAK!</a>
 </p>
 
+<strong>Note: Sound may not work at first, disable the sound then re-enable it</strong>
+
 ---
 
 ## 🌌 About
