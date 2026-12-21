@@ -10,6 +10,12 @@
   An immersive 3D journey through our solar system — built for curious minds, in English and Arabic.
 </p>
 
+<p align="center">
+  Link: <a href="https://falak-rcsv.onrender.com/">Visit FALAK!</a>
+</p>
+
+<strong>Note: Sound may not work at first, disable the sound then re-enable it</strong>
+
 ---
 
 ## 🌌 About
