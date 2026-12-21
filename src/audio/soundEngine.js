@@ -133,6 +133,23 @@ const SOUNDS = {
     glass(t + 0.14, SCALE[2], 0.09);
     whoosh(t + 0.05, 2.0, 2000, 280, 0.075);
   },
+  dive() {
+    const t = ctx.currentTime + 0.01;
+    whoosh(t, 2.4, 1600, 160, 0.12);
+    bubble(t, 1000, 280, 0.16, 0.32);
+    glass(t + 0.3, SCALE[1] * 0.5, 0.07, 2.2);
+  },
+  unwrap() {
+    const t = ctx.currentTime + 0.01;
+    for (let i = 0; i < 7; i++) glass(t + i * 0.11, SCALE[i % SCALE.length] * (i > 5 ? 2 : 1), 0.055, 1.3);
+    whoosh(t, 1.8, 400, 3200, 0.06);
+  },
+  pick(i = 0) {
+    const t = ctx.currentTime + 0.01;
+    bubble(t, 520, 1500, 0.2, 0.14);
+    glass(t + 0.03, SCALE[(i + 1) % SCALE.length], 0.11, 1.2);
+    glass(t + 0.13, SCALE[(i + 3) % SCALE.length], 0.07, 0.9);
+  },
   hover() {
     const now = performance.now();
     if (now - lastHover < 140) return;

@@ -1,4 +1,5 @@
 import content from './ar.planets.js';
+import surface from './ar.surface.js';
 
 export default {
   meta: { code: 'ar', dir: 'rtl', short: 'AR', nativeName: 'العربية' },
@@ -11,6 +12,8 @@ export default {
     loadingDetail: 'جارٍ رسم أسطح الكواكب',
     language: 'اللغة',
     noWebgl: 'متصفحك أو جهازك لا يدعم WebGL، وهو مطلوب لتشغيل هذه التجربة.',
+    backToPlanet: surface.backToPlanet,
+    surface: surface.ui,
     back: 'النظام الشمسي',
     soundOn: 'الصوت مفعّل. اضغط لإيقافه',
     soundOff: 'الصوت متوقف. اضغط لتشغيله',
@@ -50,10 +53,11 @@ export default {
     gas: 'عملاق غازي',
     ice: 'عملاق جليدي',
   },
+  continents: surface.continents,
   planets: Object.fromEntries(
     Object.entries({
       mercury: 'عطارد', venus: 'الزهرة', earth: 'الأرض', mars: 'المريخ',
       jupiter: 'المشتري', saturn: 'زحل', uranus: 'أورانوس', neptune: 'نبتون',
-    }).map(([id, name]) => [id, { name, ...content[id] }]),
+    }).map(([id, name]) => [id, { name, ...content[id], ...surface.planets[id] }]),
   ),
 };

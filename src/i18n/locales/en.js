@@ -1,4 +1,5 @@
 import content from './en.planets.js';
+import surface from './en.surface.js';
 
 export default {
   meta: { code: 'en', dir: 'ltr', short: 'EN', nativeName: 'English' },
@@ -11,6 +12,8 @@ export default {
     loadingDetail: 'Rendering planetary surfaces',
     language: 'Language',
     noWebgl: 'Your browser or device does not support WebGL, which this experience requires.',
+    backToPlanet: surface.backToPlanet,
+    surface: surface.ui,
     back: 'Solar system',
     soundOn: 'Sound on. Click to turn off',
     soundOff: 'Sound off. Click to turn on',
@@ -50,10 +53,11 @@ export default {
     gas: 'Gas giant',
     ice: 'Ice giant',
   },
+  continents: surface.continents,
   planets: Object.fromEntries(
     Object.entries({
       mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars',
       jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune',
-    }).map(([id, name]) => [id, { name, ...content[id] }]),
+    }).map(([id, name]) => [id, { name, ...content[id], ...surface.planets[id] }]),
   ),
 };

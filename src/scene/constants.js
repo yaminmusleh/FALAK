@@ -9,4 +9,5 @@ export const OVERVIEW_ZOOM_OUT = 1.2; // >1 pulls the overview camera back so th
 export const SHEET_BREAKPOINT = 760; // px: below this the info panel becomes a bottom sheet
 
 /** Shared, mutable focus state read every frame by the camera and the planets (no React re-renders). */
-export const focusStore = { id: null, t: 0 };
+/** t: overview->focus (0..1), s: focus->surface tween (0..1), u: globe->flat-map unwrap (0..1, derived from s) */
+export const focusStore = { id: null, t: 0, s: 0, u: 0 };

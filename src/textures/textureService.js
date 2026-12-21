@@ -4,9 +4,10 @@
 import { useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { PLANETS } from '../data/planets.js';
-import { generatePlanet } from './planetGen.js';
+import { generatePlanet, setEarthMask } from './planetGen.js';
+import landUrl from '../assets/earth-land.png';
 
-let state = { ready: false, lowDone: 0, hiDone: 0, total: PLANETS.length, textures: {} };
+let state = { ready: false, lowDone: 0, hiDone: 0, total: PLANETS.length, textures: {}, realEarth: false };
 const listeners = new Set();
 const emit = (patch) => {
   state = { ...state, ...patch };
@@ -35,22 +36,54 @@ function buildTextures(res, anisotropy) {
   const out = { color: makeTexture(res.color, res.w, res.h, THREE.RGBAFormat, THREE.SRGBColorSpace, anisotropy) };
   if (res.bump) out.bump = makeTexture(res.bump, res.w, res.h, THREE.RedFormat, THREE.NoColorSpace, anisotropy);
   if (res.rough) out.rough = makeTexture(res.rough, res.w, res.h, THREE.RGFormat, THREE.NoColorSpace, anisotropy);
+  // Material ID map: exact integers, so no filtering or mipmaps. Also kept on the CPU for click picking.
+  const mat = new THREE.DataTexture(new Uint8Array(res.mat.buffer ?? res.mat), res.w, res.h, THREE.RedFormat, THREE.UnsignedByteType);
+  mat.minFilter = THREE.NearestFilter; mat.magFilter = THREE.NearestFilter; mat.generateMipmaps = false;
+  mat.wrapS = THREE.RepeatWrapping; mat.wrapT = THREE.ClampToEdgeWrapping; mat.needsUpdate = true;
+  out.mat = mat;
+  out.matData = mat.image.data; out.matW = res.w; out.matH = res.h;
   if (res.clouds) out.clouds = makeTexture(res.clouds, res.cloudsW, res.cloudsH, THREE.RGBAFormat, THREE.SRGBColorSpace, anisotropy);
   return out;
 }
 
-const disposeSet = (set) => set && Object.values(set).forEach((t) => t && t.dispose());
+const disposeSet = (set) => set && Object.values(set).forEach((t) => t && typeof t.dispose === 'function' && t.dispose());
 
 let started = false;
-export function startTextureGeneration(quality) {
+
+/** Decodes the land/sea mask PNG on the main thread (universally supported), returns raw 8-bit data. */
+function loadEarthMask() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
+        const data = new Uint8Array(c.width * c.height);
+        for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
+        resolve({ data, w: c.width, h: c.height });
+      } catch (err) { console.warn('[textures] mask decode failed', err); resolve(null); }
+    };
+    img.onerror = () => { console.warn('[textures] mask failed to load'); resolve(null); };
+    img.src = landUrl;
+  });
+}
+
+export async function startTextureGeneration(quality) {
   if (started) return;
   started = true;
+
+  // The real Earth map needs the mask; if it cannot load, Earth falls back to a procedural planet.
+  const mask = await loadEarthMask();
+  if (mask) emit({ realEarth: true });
 
   const ids = PLANETS.map((p) => p.id);
   const task = (id, pass, w) => ({ id, pass, w, h: w / 2 });
   const tasks = [...ids.map((id) => task(id, 'low', quality.lowW)), ...ids.map((id) => task(id, 'hi', quality.hiW))];
+  if (mask && quality.ultraEarth) tasks.push(task('earth', 'ultra', 4096)); // razor-sharp world map on strong desktops
 
-  // A planet whose generation fails keeps its flat fallback colour; the experience still starts.
   const finish = (t, res) => {
     if (res) {
       try {
@@ -65,7 +98,7 @@ export function startTextureGeneration(quality) {
     if (t.pass === 'low') {
       const lowDone = state.lowDone + 1;
       emit({ lowDone, ready: lowDone >= state.total });
-    } else {
+    } else if (t.pass === 'hi') {
       emit({ hiDone: state.hiDone + 1 });
     }
   };
@@ -80,7 +113,7 @@ export function startTextureGeneration(quality) {
   }
 
   if (workers.length === 0) {
-    // Fallback: low-res only, one planet per macrotask so the page stays responsive.
+    if (mask) setEarthMask(mask.data, mask.w, mask.h);
     const lows = tasks.filter((t) => t.pass === 'low');
     const step = () => {
       const t = lows.shift();
@@ -103,6 +136,7 @@ export function startTextureGeneration(quality) {
   };
   workers.forEach((worker) => {
     worker.onmessage = (e) => {
+      if (e.data.type === 'mask-ready') { pump(worker); return; }
       const { error, result } = e.data;
       if (error) console.warn(`[textures] ${worker.current.id}: ${error}`);
       finish(worker.current, error ? null : result);
@@ -113,6 +147,7 @@ export function startTextureGeneration(quality) {
       finish(worker.current, null);
       pump(worker);
     };
-    pump(worker);
+    if (mask) worker.postMessage({ type: 'mask', buffer: mask.data.slice().buffer, w: mask.w, h: mask.h });
+    else pump(worker);
   });
 }

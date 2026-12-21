@@ -43,6 +43,60 @@ function craterField(x, y, z, scale, seed, depth) {
   return h;
 }
 
+// ---------------------------------------------------------------- real Earth data
+// A land/sea coverage mask (Natural Earth, public domain) is injected before Earth is generated.
+let MASK = null;
+const DEG = 180 / Math.PI;
+
+export function setEarthMask(data, w, h) {
+  const f = Math.max(1, Math.round(w / 512));
+  const cw = Math.floor(w / f), ch = Math.floor(h / f);
+  let coast = new Float32Array(cw * ch);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    let sum = 0;
+    for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) sum += data[(y * f + j) * w + x * f + i];
+    coast[y * cw + x] = sum / (f * f * 255);
+  }
+  // two box-blur passes: gives a smooth "how close is land" field used for continental shelves
+  const R = 4;
+  for (let pass = 0; pass < 2; pass++) {
+    const tmp = new Float32Array(cw * ch);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      let a = 0;
+      for (let k = -R; k <= R; k++) a += coast[y * cw + ((x + k + cw) % cw)];
+      tmp[y * cw + x] = a / (2 * R + 1);
+    }
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      let a = 0;
+      for (let k = -R; k <= R; k++) a += tmp[clamp(y + k, 0, ch - 1) * cw + x];
+      coast[y * cw + x] = a / (2 * R + 1);
+    }
+  }
+  MASK = { data, w, h, coast, cw, ch };
+}
+export const hasEarthMask = () => MASK !== null;
+
+function bilinear(arr, w, h, lam, phi) {
+  const fx = ((lam + 180) / 360) * w - 0.5, fy = ((90 - phi) / 180) * h - 0.5;
+  const x0 = Math.floor(fx), y0 = Math.floor(fy);
+  const tx = fx - x0, ty = fy - y0;
+  const xa = ((x0 % w) + w) % w, xb = (xa + 1) % w;
+  const ya = clamp(y0, 0, h - 1), yb = clamp(y0 + 1, 0, h - 1);
+  const a = arr[ya * w + xa], b = arr[ya * w + xb], c = arr[yb * w + xa], d = arr[yb * w + xb];
+  return a + (b - a) * tx + (c - a + (a - b - c + d) * tx) * ty;
+}
+const landCoverage = (lam, phi) => bilinear(MASK.data, MASK.w, MASK.h, lam, phi) / 255;
+const coastNear = (lam, phi) => bilinear(MASK.coast, MASK.cw, MASK.ch, lam, phi);
+
+// Climate / terrain regions: [centre lon, centre lat, radius lon, radius lat] in degrees
+const gauss = (lam, phi, r) => { const dx = (lam - r[0]) / r[2], dy = (phi - r[1]) / r[3]; return Math.exp(-(dx * dx + dy * dy)); };
+const maxG = (lam, phi, list, gain = 1.3) => { let m = 0; for (const r of list) { const g = gauss(lam, phi, r); if (g > m) m = g; } return Math.min(1, m * gain); };
+const DESERTS = [[15, 24, 30, 7], [43, 24, 11, 7], [105, 42, 14, 5], [84, 40, 7, 3], [134, -25, 15, 8], [22, -23, 8, 5], [-70, -22, 2.5, 9], [71, 27, 6, 3.5], [-113, 35, 8, 6], [8, 31, 6, 3], [55, 32, 7, 5], [-6, 22, 12, 5], [30, 22, 10, 5], [-70, -40, 5, 6], [-105, 28, 5, 4]];
+const RAIN = [[-62, -4, 14, 8], [22, 0, 9, 5], [108, 0, 17, 6], [-78, 5, 4, 6], [-85, 11, 5, 5], [100, 15, 6, 6], [143, -5, 6, 3], [49, -18, 2, 6], [-5, 6, 8, 3]];
+const TEMP_FOREST = [[-82, 40, 11, 8], [10, 49, 14, 6], [118, 32, 10, 8], [135, 36, 6, 5], [-122, 45, 5, 7], [145, -38, 6, 4], [-72, -40, 3, 6], [30, 52, 15, 5], [-52, -26, 6, 6]];
+const GRASSLAND = [[-100, 42, 10, 8], [-62, -34, 7, 6], [75, 50, 25, 4], [20, 10, 28, 5], [35, -10, 10, 8], [135, -18, 15, 5], [-50, -14, 8, 7], [20, -30, 8, 4]];
+const MOUNTAINS = [[85, 31, 14, 5], [-72, -15, 2.8, 12], [-70, -40, 2.5, 12], [-72, 6, 2.5, 5], [-112, 45, 5, 14], [-108, 36, 4, 5], [10, 46.5, 5, 2], [40, 42, 6, 2], [60, 58, 2, 10], [38, 9, 4, 4], [-5, 32, 5, 2], [95, 28, 8, 3], [71, 38, 6, 3], [-80, 37, 3, 7], [140, -5, 10, 2.5], [147, -37, 3, 5], [-120, 38, 2, 7], [160, 62, 8, 6], [105, 50, 12, 4]];
+
 // ---------------------------------------------------------------- samplers
 // Each factory returns (x,y,z, lon,lat, cosLon,sinLon, S) and fills S = {r,g,b,h,rough}
 
@@ -56,6 +110,8 @@ function mercury() {
     const fine = fbm(x * 40, y * 40, z * 40, 2, 0.5) - 0.5;
     ramp(clamp(h * 0.9 + fine * 0.25 + 0.04, 0, 1), C);
     S.r = C[0]; S.g = C[1]; S.b = C[2]; S.h = clamp(h, 0, 1);
+    const cf = craterField(x, y, z, 10, 23, 0.13);
+    S.m = Math.abs(lat) > 1.47 ? 3 : cf < -0.02 ? 2 : b > 0.52 ? 1 : 0;
   };
 }
 
@@ -67,10 +123,11 @@ function venus() {
     const v = fbm(x * 2.4 + w1 * 1.7, y * 8 + w1 * 2.2, z * 2.4 + w1 * 1.7, 6, 0.55);
     ramp((v - 0.28) * 1.8, C);
     S.r = C[0]; S.g = C[1]; S.b = C[2];
+    S.m = v > 0.5 ? 0 : 1;
   };
 }
 
-function earth() {
+function earthProcedural() {
   const SEA = 0.56;
   const landRamp = makeRamp([[0, 40, 84, 38], [0.35, 82, 112, 48], [0.65, 136, 128, 78], [1, 176, 152, 104]]);
   const oceanRamp = makeRamp([[0, 3, 17, 50], [0.4, 6, 38, 90], [0.8, 20, 84, 126], [1, 50, 140, 158]]);
@@ -105,7 +162,72 @@ function earth() {
     r = mix(r, 236, ice); g = mix(g, 242, ice); b = mix(b, 248, ice);
     rough = mix(rough, 0.55, ice);
     S.r = r; S.g = g; S.b = b; S.h = h; S.rough = rough;
+    S.m = ice > 0.5 ? 2 : hgt > 0 ? 4 : 0;
   };
+}
+
+
+function earthReal() {
+  const oceanRamp = makeRamp([[0, 3, 15, 46], [0.35, 6, 30, 78], [0.7, 12, 58, 104], [1, 30, 100, 134]]);
+  const C = [0, 0, 0];
+  const COL = {
+    grass: [118, 130, 64], boreal: [38, 68, 48], temperate: [56, 96, 46], rain: [24, 70, 36],
+    tundra: [138, 134, 112], desert: [208, 176, 118], mount: [112, 98, 84], snow: [238, 244, 248],
+  };
+  return (x, y, z, lon, lat, cL, sL, S) => {
+    const lam = lon * DEG - 180, phi = lat * DEG, aphi = Math.abs(phi);
+    const land = smoothstep(0.4, 0.6, landCoverage(lam, phi));
+    const n1 = fbm(x * 7 + 4, y * 7 + 1, z * 7 + 9, 4, 0.55) - 0.5;
+    const n2 = fbm(x * 2.3 + 8, y * 2.3 + 5, z * 2.3 + 2, 4, 0.5) - 0.5;
+
+    // ---- ocean
+    const shallow = clamp(coastNear(lam, phi) * 1.7 + n2 * 0.25 - 0.05, 0, 1);
+    oceanRamp(Math.pow(shallow, 0.8), C);
+    let or = C[0], og = C[1], ob = C[2];
+    const seaIce = smoothstep(phi > 0 ? 76 : 72, phi > 0 ? 82 : 77, aphi + n2 * 6);
+    or = mix(or, 232, seaIce); og = mix(og, 240, seaIce); ob = mix(ob, 247, seaIce);
+
+    if (land < 0.001) {
+      S.r = or; S.g = og; S.b = ob; S.h = 0; S.rough = mix(0.26, 0.5, seaIce);
+      S.m = seaIce > 0.5 ? 2 : shallow > 0.45 ? 1 : 0;
+      return;
+    }
+
+    // ---- land: blend climate regions
+    const wIce = Math.max(smoothstep(-60, -66, phi), phi > 58 ? gauss(lam, phi, [-42, 73, 30, 11]) * 1.6 : 0, smoothstep(79, 84, phi));
+    const wMount = maxG(lam, phi, MOUNTAINS, 1.25) * (0.75 + 0.5 * (n1 + 0.5));
+    const wDesert = maxG(lam, phi, DESERTS, 1.5) * (0.8 + 0.4 * (n2 + 0.5));
+    const wRain = maxG(lam, phi, RAIN, 1.35);
+    const wTemp = maxG(lam, phi, TEMP_FOREST, 1.2);
+    const wBoreal = phi > 0 ? smoothstep(47, 53, phi) * (1 - smoothstep(63, 69, phi + n2 * 6)) : 0;
+    const wGrass = maxG(lam, phi, GRASSLAND, 1.2);
+    const wTundra = phi > 0 ? smoothstep(62, 69, phi + n2 * 6) : smoothstep(-52, -56, phi) * 0.6;
+
+    let r = COL.grass[0], g = COL.grass[1], b = COL.grass[2];
+    const lerpCol = (c, w) => { r = mix(r, c[0], w); g = mix(g, c[1], w); b = mix(b, c[2], w); };
+    lerpCol(COL.boreal, wBoreal * (1 - wGrass * 0.7));
+    lerpCol(COL.temperate, wTemp);
+    lerpCol(COL.rain, wRain);
+    lerpCol(COL.tundra, wTundra);
+    lerpCol(COL.desert, wDesert);
+    lerpCol(COL.mount, wMount);
+    const peaks = smoothstep(0.8, 1.0, wMount + n1 * 0.6);
+    lerpCol(COL.snow, peaks * 0.22);
+    lerpCol(COL.snow, wIce);
+    const shade = 1 + n1 * 0.5 + (fbm(x * 30, y * 30, z * 30, 3, 0.55) - 0.5) * 0.28;
+    r *= shade; g *= shade; b *= shade;
+
+    const forest = Math.max(wRain, wTemp, wBoreal);
+    S.m = wIce > 0.5 ? 2 : wMount > 0.5 ? 6 : wDesert > 0.5 ? 5 : wTundra > 0.5 ? 7 : forest > 0.5 ? 3 : 4;
+    S.h = clamp(0.08 + wMount * 0.6 + n1 * 0.25 + wIce * 0.1, 0, 1);
+    S.rough = mix(0.86, 0.55, wIce);
+    S.r = mix(or, r, land); S.g = mix(og, g, land); S.b = mix(ob, b, land);
+    if (land < 0.999) { S.h *= land; S.rough = mix(0.26, S.rough, land); }
+  };
+}
+
+function earth() {
+  return MASK ? earthReal() : earthProcedural();
 }
 
 function mars() {
@@ -122,6 +244,7 @@ function mars() {
     const cap = smoothstep(1.34, 1.42, Math.abs(lat) + (fbm(x * 6, y * 6, z * 6, 3) - 0.5) * 0.12);
     r = mix(r, 238, cap); g = mix(g, 232, cap); b = mix(b, 228, cap);
     S.r = r; S.g = g; S.b = b; S.h = clamp(h, 0, 1);
+    S.m = cap > 0.5 ? 2 : h < 0.33 ? 3 : dark > 0.5 ? 1 : 0;
   };
 }
 
@@ -153,6 +276,7 @@ function jupiter() {
       r = mix(r, D[0], k * 0.95); g = mix(g, D[1], k * 0.95); b = mix(b, D[2], k * 0.95);
     }
     S.r = r; S.g = g; S.b = b;
+    S.m = e < 1.0 ? 2 : pol > 0.85 ? 3 : s > 0.55 ? 0 : 1;
   };
 }
 
@@ -166,6 +290,7 @@ function saturn() {
     ramp(s, C);
     const pol = smoothstep(1.0, 1.4, Math.abs(lat));
     S.r = mix(C[0], 150, pol * 0.35); S.g = mix(C[1], 148, pol * 0.35); S.b = mix(C[2], 130, pol * 0.35);
+    S.m = pol > 0.5 ? 2 : s > 0.5 ? 0 : 1;
   };
 }
 
@@ -178,6 +303,7 @@ function uranus() {
     s += smoothstep(0.2, 1.3, Math.abs(lat)) * 0.18;
     ramp(s, C);
     S.r = C[0]; S.g = C[1]; S.b = C[2];
+    S.m = Math.abs(lat) > 1.0 ? 1 : 0;
   };
 }
 
@@ -201,6 +327,7 @@ function neptune() {
     const white = streak * clamp(zone, 0, 1) * 0.7;
     r = mix(r, 222, white); g = mix(g, 236, white); b = mix(b, 255, white);
     S.r = r; S.g = g; S.b = b;
+    S.m = spot > 0.5 ? 1 : white > 0.06 ? 2 : 0;
   };
 }
 
@@ -247,12 +374,13 @@ export function generatePlanet(id, W, H) {
   const color = new Uint8ClampedArray(W * H * 4);
   const bump = spec.bump ? new Uint8ClampedArray(W * H) : null;
   const rough = spec.rough ? new Uint8ClampedArray(W * H * 2) : null;
+  const mat = new Uint8ClampedArray(W * H);
   const cosLon = new Float32Array(W), sinLon = new Float32Array(W), lons = new Float32Array(W);
   for (let rx = 0; rx < W; rx++) {
     const lon = ((rx + 0.5) / W) * TAU;
     lons[rx] = lon; cosLon[rx] = Math.cos(lon); sinLon[rx] = Math.sin(lon);
   }
-  const S = { r: 0, g: 0, b: 0, h: 0.5, rough: 0.9 };
+  const S = { r: 0, g: 0, b: 0, h: 0.5, rough: 0.9, m: 0 };
   let i = 0;
   for (let ry = 0; ry < H; ry++) {
     const lat = ((ry + 0.5) / H - 0.5) * Math.PI;
@@ -262,6 +390,7 @@ export function generatePlanet(id, W, H) {
       sample(cl * cL, sl, cl * sL, lons[rx], lat, cL, sL, S);
       const o = i * 4;
       color[o] = S.r; color[o + 1] = S.g; color[o + 2] = S.b; color[o + 3] = 255;
+      mat[i] = S.m;
       if (bump) bump[i] = S.h * 255;
       if (rough) { rough[i * 2] = S.rough * 255; rough[i * 2 + 1] = S.rough * 255; }
       i++;
@@ -273,5 +402,5 @@ export function generatePlanet(id, W, H) {
     cloudsH = cloudsW >> 1;
     clouds = generateClouds(cloudsW, cloudsH);
   }
-  return { color, bump, rough, clouds, cloudsW, cloudsH };
+  return { color, bump, rough, mat, clouds, cloudsW, cloudsH };
 }

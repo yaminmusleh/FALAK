@@ -8,6 +8,7 @@ import Starfield from './Starfield.jsx';
 import Nebula from './Nebula.jsx';
 import Planet from './Planet.jsx';
 import CameraRig from './CameraRig.jsx';
+import MapControls from './MapControls.jsx';
 
 const SUN_POSITION = SUN_DIR.clone().multiplyScalar(120).toArray();
 
@@ -15,7 +16,7 @@ const SUN_POSITION = SUN_DIR.clone().multiplyScalar(120).toArray();
  * The 3D world. It knows nothing about React context or translations: the UI layer
  * passes pre-translated `labels`, which keeps the scene and the interface separate.
  */
-export default function SpaceScene({ labels, quality, phase, selectedId, dir, onSelect, onHover, onArrive, onReturn }) {
+export default function SpaceScene({ labels, continents, quality, phase, selectedId, surfaceActive, selMat, marker, dir, onSelect, onHover, onPick, onArrive, onReturn, onSurfaceArrive, onSurfaceExit }) {
   const size = useThree((s) => s.size);
   const { ready } = useTextureProgress();
 
@@ -44,12 +45,20 @@ export default function SpaceScene({ labels, quality, phase, selectedId, dir, on
           label={labels[p.id]}
           quality={planetQuality}
           interactive={phase === 'overview'}
+          isSelected={selectedId === p.id}
+          surfaceOn={surfaceActive || phase === 'fromSurface'}
+          surfaceReady={phase === 'surface'}
+          selMat={selMat}
+          marker={marker}
+          continents={continents}
+          onPick={onPick}
           onSelect={onSelect}
           onHover={onHover}
         />
       ))}
 
-      <CameraRig overview={overview} positions={layout.positions} ready={ready} selectedId={selectedId} dir={dir} onArrive={onArrive} onReturn={onReturn} />
+      <MapControls active={phase === 'surface'} />
+      <CameraRig overview={overview} positions={layout.positions} ready={ready} selectedId={selectedId} surfaceActive={surfaceActive} dir={dir} onArrive={onArrive} onReturn={onReturn} onSurfaceArrive={onSurfaceArrive} onSurfaceExit={onSurfaceExit} />
     </>
   );
 }

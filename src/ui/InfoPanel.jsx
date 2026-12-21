@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { PLANETS, PLANET_STATS } from '../data/planets.js';
+import { PLANETS, PLANET_STATS, SURFACE } from '../data/planets.js';
 
 // Unicode isolates keep every number (and its minus sign / decimal point) intact inside Arabic text.
 const LRI = '\u2066';
 const PDI = '\u2069';
 
-export default function InfoPanel({ planetId, open }) {
+export default function InfoPanel({ planetId, open, canExplore, onExplore }) {
   const { t, lang } = useI18n();
   const planet = PLANETS.find((p) => p.id === planetId);
   const nf = useMemo(() => new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en', { maximumFractionDigits: 2 }), [lang]);
@@ -36,6 +36,12 @@ export default function InfoPanel({ planetId, open }) {
         <header className="panel__head">
           <p className="panel__class">{t(`classification.${planet.kind}`)}</p>
           <h2 id="panel-title" className="panel__name">{t(`planets.${id}.name`)}</h2>
+          <button type="button" className="cta" onClick={onExplore} disabled={!canExplore}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.2 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.2-3.6-8.5s1-6.1 3.6-8.5z" />
+            </svg>
+            <span>{t(SURFACE[id].kind === 'solid' ? 'ui.surface.explore' : 'ui.surface.exploreClouds')}</span>
+          </button>
         </header>
 
         <section className="panel__section">

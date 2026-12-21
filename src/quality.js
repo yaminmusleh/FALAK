@@ -14,6 +14,7 @@ export function detectQuality() {
     nebulaOctaves: mobile ? 3 : 5,
     maxDpr: mobile ? 1.75 : 2,
     anisotropy: mobile ? 4 : 8,
+    ultraEarth: !mobile && (navigator.deviceMemory === undefined || navigator.deviceMemory >= 8),
     workers: Math.max(1, Math.min(mobile ? 2 : 4, cores - 1)),
   };
 }

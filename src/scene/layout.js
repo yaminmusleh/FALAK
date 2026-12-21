@@ -33,10 +33,25 @@ export function computeOverview(layout, aspect, portrait) {
 }
 
 /** Space taken by the info panel, in px, matching the CSS in ui.css. */
-export function getPanelMetrics(width, height) {
+export function getPanelMetrics(width, height, mode = 'info') {
   const sheet = width <= SHEET_BREAKPOINT;
+  if (mode === 'surface') {
+    if (sheet) return { sheet, panelW: 0, sheetH: height * 0.46 };
+    return { sheet, panelW: Math.min(384, width * 0.34) + 20, sheetH: 0 };
+  }
   if (sheet) return { sheet, panelW: 0, sheetH: height * 0.5 };
   return { sheet, panelW: Math.min(448, width * 0.38) + 20, sheetH: 0 };
+}
+
+/** Camera distance at which the whole flat map (2:1) fits in the free part of the screen. */
+export function computeMapDistance(planet, width, height) {
+  const tanH = Math.tan(MathUtils.degToRad(FOV / 2));
+  const aspect = width / height;
+  const { sheet, panelW, sheetH } = getPanelMetrics(width, height, 'surface');
+  const fx = sheet ? 1 : (width - panelW) / width;
+  const fy = sheet ? (height - sheetH - 56) / height : (height - 84) / height;
+  const halfW = Math.PI * planet.radius;
+  return Math.max(halfW / (0.95 * fx * tanH * aspect), halfW / 2 / (0.92 * fy * tanH));
 }
 
 /** Camera distance at which the planet fills the free (panel-less) part of the screen nicely. */
