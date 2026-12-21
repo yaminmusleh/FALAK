@@ -44,3 +44,11 @@ export function panByPixels(dx, dy) {
   c.tPanY += dy * wpp;
   clampPan();
 }
+
+/** Fly the map view into the point (u, v) of the map (0..1), e.g. just before landing. */
+export function focusMapAt(u, v, zoom = 6) {
+  c.tZoom = clamp(zoom, 1, c.MAX_ZOOM);
+  c.tPanX = (u - 0.5) * c.mapW;
+  c.tPanY = (v - 0.5) * (c.mapW / 2);
+  clampPan();
+}

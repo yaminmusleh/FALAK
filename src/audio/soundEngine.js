@@ -192,7 +192,44 @@ function stopAmbient() {
   setTimeout(() => { a.oscs.forEach((o) => o.stop()); a.lfo.stop(); }, 1000);
 }
 
+let walkAmb = null;
+function startWalk(kind) {
+  if (!ctx || walkAmb) return;
+  const g = ctx.createGain(); g.gain.value = 0;
+  const nodes = [];
+  if (kind === 'mars') {
+    // thin, low wind: filtered noise with a slow swell
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 4); src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.6;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+    const lg = ctx.createGain(); lg.gain.value = 0.35;
+    lfo.connect(lg); lg.connect(g.gain);
+    src.connect(lp); lp.connect(g); lfo.start(); src.start();
+    nodes.push(src, lfo);
+    g.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 3);
+  } else {
+    // no air on Mercury: only a faint, deep hum
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 52;
+    o.connect(g); o.start(); nodes.push(o);
+    g.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 3);
+  }
+  out(g, 0.3);
+  walkAmb = { g, nodes };
+  if (ambient) ambient.g.gain.linearRampToValueAtTime(0.008, ctx.currentTime + 1.5); // duck the pad
+}
+function stopWalk() {
+  if (!ctx || !walkAmb) return;
+  const a = walkAmb; walkAmb = null;
+  a.g.gain.cancelScheduledValues(ctx.currentTime);
+  a.g.gain.setValueAtTime(a.g.gain.value, ctx.currentTime);
+  a.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
+  setTimeout(() => a.nodes.forEach((n) => { try { n.stop(); } catch { /* already stopped */ } }), 1000);
+  if (ambient && enabled) ambient.g.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 2);
+}
+
 export const sound = {
+  walkOn(planetId) { if (enabled && ensureContext()) startWalk(planetId); },
+  walkOff() { stopWalk(); },
   /** Call from any user gesture: creates/resumes the AudioContext (browser autoplay rules). */
   unlock() {
     const c = ensureContext();
@@ -217,7 +254,7 @@ export const sound = {
       if (c.state === 'suspended') c.resume();
       master.gain.cancelScheduledValues(c.currentTime);
       master.gain.linearRampToValueAtTime(on ? 0.8 : 0, c.currentTime + 0.15);
-      if (on) { startAmbient(); SOUNDS.toggle(); } else stopAmbient();
+      if (on) { startAmbient(); SOUNDS.toggle(); } else { stopAmbient(); stopWalk(); }
     }
     emit();
   },

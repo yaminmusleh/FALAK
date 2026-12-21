@@ -9,6 +9,8 @@ import Nebula from './Nebula.jsx';
 import Planet from './Planet.jsx';
 import CameraRig from './CameraRig.jsx';
 import MapControls from './MapControls.jsx';
+import WalkControls from '../walk/WalkControls.jsx';
+import WalkWorld from '../walk/WalkWorld.jsx';
 
 const SUN_POSITION = SUN_DIR.clone().multiplyScalar(120).toArray();
 
@@ -16,10 +18,11 @@ const SUN_POSITION = SUN_DIR.clone().multiplyScalar(120).toArray();
  * The 3D world. It knows nothing about React context or translations: the UI layer
  * passes pre-translated `labels`, which keeps the scene and the interface separate.
  */
-export default function SpaceScene({ labels, continents, quality, phase, selectedId, surfaceActive, selMat, marker, dir, onSelect, onHover, onPick, onArrive, onReturn, onSurfaceArrive, onSurfaceExit }) {
+export default function SpaceScene({ labels, continents, quality, phase, selectedId, surfaceActive, selMat, marker, walkStart, dir, onSelect, onHover, onPick, onArrive, onReturn, onSurfaceArrive, onSurfaceExit }) {
   const size = useThree((s) => s.size);
   const { ready } = useTextureProgress();
 
+  const walking = phase === 'walk';
   const aspect = size.width / size.height;
   const portrait = aspect < 0.95;
   const layout = useMemo(() => computeLayout(PLANETS, portrait), [portrait]);
@@ -31,6 +34,9 @@ export default function SpaceScene({ labels, continents, quality, phase, selecte
 
   return (
     <>
+      {walking && <WalkWorld planetId={selectedId} quality={quality} />}
+      {walking && <WalkControls planetId={selectedId} start={walkStart} />}
+      <group visible={!walking}>
       <Nebula octaves={quality.nebulaOctaves} />
       <Starfield count={quality.stars} />
 
@@ -57,8 +63,9 @@ export default function SpaceScene({ labels, continents, quality, phase, selecte
         />
       ))}
 
+      </group>
       <MapControls active={phase === 'surface'} />
-      <CameraRig overview={overview} positions={layout.positions} ready={ready} selectedId={selectedId} surfaceActive={surfaceActive} dir={dir} onArrive={onArrive} onReturn={onReturn} onSurfaceArrive={onSurfaceArrive} onSurfaceExit={onSurfaceExit} />
+      <CameraRig overview={overview} positions={layout.positions} ready={ready} selectedId={selectedId} surfaceActive={surfaceActive} walk={walking} dir={dir} onArrive={onArrive} onReturn={onReturn} onSurfaceArrive={onSurfaceArrive} onSurfaceExit={onSurfaceExit} />
     </>
   );
 }

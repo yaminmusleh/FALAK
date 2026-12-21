@@ -18,7 +18,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
  * s runs 0 -> 1 through a GSAP tween: first the camera dives towards the planet, then the globe
  * unwraps into a flat map while the camera settles in front of it. Everything is a real camera move.
  */
-export default function CameraRig({ overview, positions, ready, selectedId, surfaceActive, dir, onArrive, onReturn, onSurfaceArrive, onSurfaceExit }) {
+export default function CameraRig({ overview, positions, ready, selectedId, surfaceActive, walk, dir, onArrive, onReturn, onSurfaceArrive, onSurfaceExit }) {
   const camera = useThree((s) => s.camera);
   const pointer = useThree((s) => s.pointer);
   const size = useThree((s) => s.size);
@@ -64,6 +64,10 @@ export default function CameraRig({ overview, positions, ready, selectedId, surf
   }, [surfaceActive]);
 
   useFrame((_, rawDt) => {
+    if (walk) {
+      if (camera.view?.enabled) camera.clearViewOffset();
+      return; // first-person controls own the camera
+    }
     const dt = Math.min(rawDt, 0.05);
     if (ready) intro.current = Math.min(1, intro.current + dt / 3.6);
     const e = 1 - Math.pow(1 - intro.current, 3);

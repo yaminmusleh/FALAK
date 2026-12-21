@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { PLANETS } from './data/planets.js';
+import { PLANETS, SURFACE } from './data/planets.js';
+import { focusMapAt, resetMap } from './scene/mapCtl.js';
 import { sound } from './audio/soundEngine.js';
 import { useI18n } from './i18n/index.jsx';
 import { detectQuality, hasWebGL } from './quality.js';
@@ -17,6 +18,8 @@ import LoadingScreen from './ui/LoadingScreen.jsx';
 import MapZoomControls from './ui/MapZoomControls.jsx';
 import SoundToggle from './ui/SoundToggle.jsx';
 import SurfacePanel from './ui/SurfacePanel.jsx';
+import WalkHud from './ui/WalkHud.jsx';
+import WalkPrompt from './ui/WalkPrompt.jsx';
 
 const CONTINENT_KEYS = ['northAmerica', 'southAmerica', 'europe', 'africa', 'asia', 'oceania', 'antarctica'];
 
@@ -33,8 +36,14 @@ export default function App() {
   const [shownId, setShownId] = useState(null); // content kept in the panels while they animate out
   const [selMat, setSelMat] = useState(null); // selected material index on the surface map
   const [marker, setMarker] = useState(null); // {u, v} where the user last clicked
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [fade, setFade] = useState(false); // black screen used to cut between map and ground
+  const promptSeen = useRef(false);
+  const walkStart = useRef(null);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  const selectedRef = useRef(null);
+  selectedRef.current = selected;
   const shownTex = usePlanetTextures(shownId);
 
   useEffect(() => {
@@ -73,8 +82,43 @@ export default function App() {
     setPhase('fromSurface');
   }, []);
 
+  const canWalk = Boolean(shownId && SURFACE[shownId]?.walk);
+
+  // Offer a walk once, shortly after the surface map has opened (never on Earth or cloud planets).
+  useEffect(() => {
+    if (phase === 'surface' && canWalk && !promptSeen.current) {
+      const id = setTimeout(() => { promptSeen.current = true; setPromptOpen(true); }, 1100);
+      return () => clearTimeout(id);
+    }
+    if (phase !== 'surface' && phase !== 'walk') { promptSeen.current = false; setPromptOpen(false); }
+    return undefined;
+  }, [phase, canWalk]);
+
+  const startWalk = useCallback((point) => {
+    if (phaseRef.current !== 'surface') return;
+    setPromptOpen(false);
+    sound.play('dive');
+    focusMapAt(point?.u ?? 0.5, point?.v ?? 0.5, 6); // zoom the map into the chosen spot first
+    walkStart.current = point;
+    setTimeout(() => setFade(true), 1200);
+    setTimeout(() => { setPhase('walk'); sound.walkOn(selectedRef.current); }, 2100);
+    setTimeout(() => setFade(false), 2400);
+  }, []);
+
+  const exitWalk = useCallback(() => {
+    setFade(true);
+    setTimeout(() => {
+      if (document.pointerLockElement) document.exitPointerLock();
+      sound.walkOff();
+      resetMap(true);
+      setPhase('surface');
+    }, 800);
+    setTimeout(() => setFade(false), 1000);
+  }, []);
+
   const handleBack = useCallback(() => {
     const p = phaseRef.current;
+    if (p === 'walk') return exitWalk();
     if (p === 'surface' || p === 'toSurface') return leaveSurface();
     if (p === 'focused' || p === 'entering') {
       sound.play('back');
@@ -82,7 +126,7 @@ export default function App() {
       setPhase('leaving');
     }
     return undefined;
-  }, [leaveSurface]);
+  }, [leaveSurface, exitWalk]);
 
   const handleArrive = useCallback(() => {
     setPhase((p) => (p === 'entering' ? 'focused' : p));
@@ -137,8 +181,9 @@ export default function App() {
 
   const inOverview = phase === 'overview';
   const onMap = phase === 'surface';
-  const inFocus = ['entering', 'focused', 'toSurface', 'surface', 'fromSurface'].includes(phase);
-  const surfaceActive = phase === 'toSurface' || phase === 'surface';
+  const inFocus = ['entering', 'focused', 'toSurface', 'surface', 'fromSurface', 'walk'].includes(phase);
+  const walking = phase === 'walk';
+  const surfaceActive = phase === 'toSurface' || phase === 'surface' || phase === 'walk';
 
   return (
     <>
@@ -160,6 +205,7 @@ export default function App() {
             surfaceActive={surfaceActive}
             selMat={selMat}
             marker={marker}
+            walkStart={walkStart.current}
             dir={dir}
             onSelect={handleSelect}
             onHover={handleHover}
@@ -178,7 +224,7 @@ export default function App() {
             <div className={`brand-wrap${inOverview ? '' : ' is-hidden'}`}>
               <Header />
             </div>
-            <BackButton onClick={handleBack} visible={inFocus} label={surfaceActive ? t('ui.backToPlanet') : undefined} />
+            <BackButton onClick={handleBack} visible={inFocus} label={walking ? t('ui.walk.exit') : surfaceActive ? t('ui.backToPlanet') : undefined} />
           </div>
           <div className="ui__controls">
             <SoundToggle />
@@ -192,7 +238,10 @@ export default function App() {
 
       <MapZoomControls visible={onMap} />
       <InfoPanel planetId={shownId} open={phase === 'focused'} canExplore={Boolean(shownTex?.mat)} onExplore={handleExplore} />
-      <SurfacePanel planetId={shownId} open={onMap} selMat={selMat} onSelect={handleChip} realEarth={realEarth} />
+      <SurfacePanel planetId={shownId} open={onMap} selMat={selMat} onSelect={handleChip} realEarth={realEarth} onWalk={() => startWalk(marker)} />
+      <WalkPrompt open={promptOpen && onMap} name={shownId ? t(`planets.${shownId}.name`) : ''} onYes={() => startWalk(marker)} onNo={() => setPromptOpen(false)} />
+      <WalkHud visible={walking} planetName={shownId ? t(`planets.${shownId}.name`) : ''} />
+      <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
       <LoadingScreen />
     </>
   );

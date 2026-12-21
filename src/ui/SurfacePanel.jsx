@@ -2,7 +2,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { PLANETS, SURFACE } from '../data/planets.js';
 
 /** Surface exploration panel: material list (clickable chips) and the card for the selected material. */
-export default function SurfacePanel({ planetId, open, selMat, onSelect, realEarth }) {
+export default function SurfacePanel({ planetId, open, selMat, onSelect, realEarth, onWalk }) {
   const { t } = useI18n();
   const planet = PLANETS.find((p) => p.id === planetId);
   if (!planet) return <aside className="panel panel--surface" aria-hidden="true" />;
@@ -22,6 +22,13 @@ export default function SurfacePanel({ planetId, open, selMat, onSelect, realEar
           <p className="panel__class">{t(`classification.${planet.kind}`)}</p>
           <h2 id="surface-title" className="panel__name panel__name--sm">{t(clouds ? 'ui.surface.titleClouds' : 'ui.surface.title', { name })}</h2>
         </header>
+
+        {info.walk && (
+          <button type="button" className="cta cta--sm" onClick={onWalk}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" /><path d="M9 21l2-6 3 2v4M11 15l-1-5 4-2 3 4M10 10l-3 2" /></svg>
+            <span>{t('ui.walk.button')}</span>
+          </button>
+        )}
 
         {clouds && <p className="panel__lead">{t(`planets.${id}.surfaceNote`)}</p>}
         <p className="panel__intro">{t(clouds ? 'ui.surface.hintClouds' : 'ui.surface.hint')}</p>
