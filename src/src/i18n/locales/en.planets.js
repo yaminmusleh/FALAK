@@ -1,0 +1,147 @@
+// English educational content. Names live in en.js. Structure is identical in every language:
+// fact, intro, atmosphere, facts[3-5], learn[{q,a}] (unique / colour / temperature / life, plus extras).
+export default {
+  mercury: {
+    fact: 'A single day on Mercury, from one sunrise to the next, lasts about 176 Earth days, which is longer than its 88-day year.',
+    intro: 'Mercury is the smallest planet and the closest to the Sun. It is a barren, crater-covered world with almost no air to hold heat in or to soften the impacts that scarred it.',
+    atmosphere: 'Almost none: a very thin exosphere of oxygen, sodium, hydrogen, helium and potassium',
+    facts: [
+      'Mercury is only slightly larger than Earth’s Moon, and it looks similar: gray, dusty and covered in craters.',
+      'Although it is closest to the Sun, Mercury is not the hottest planet. Venus is hotter because its thick atmosphere traps heat.',
+      'Surface temperatures swing from about 430 °C in sunlight to about −180 °C at night, because there is no air to keep the heat.',
+      'Ice has been found in craters near the poles that never see sunlight.',
+      'Most of Mercury’s interior is a giant metal core made of iron.',
+    ],
+    learn: [
+      { q: 'What makes Mercury unique?', a: 'It is the fastest planet, circling the Sun in just 88 days, yet it spins very slowly, so its days are extremely long. As its big iron core cools, Mercury slowly shrinks, which wrinkles its surface into long cliffs.' },
+      { q: 'Why is Mercury gray?', a: 'Its surface is dark, dusty rock. With no air or water to change it, billions of years of space dust and impacts have left it a dull gray-brown.' },
+      { q: 'Why is it so hot and so cold?', a: 'Being close to the Sun makes the daytime scorching. But with almost no atmosphere, heat escapes into space as soon as the Sun sets, so nights are freezing.' },
+      { q: 'Could Mercury support life?', a: 'Not life as we know it. The huge temperature swings, the lack of air and the strong radiation make its surface very hostile.' },
+    ],
+  },
+  venus: {
+    fact: 'Venus spins backwards compared with most planets, so on Venus the Sun would rise in the west and set in the east.',
+    intro: 'Venus is Earth’s closest neighbor and nearly its twin in size, but it is a harsh world wrapped in thick clouds. Its dense atmosphere makes it the hottest planet in the solar system.',
+    atmosphere: 'Mostly carbon dioxide (about 96.5%) and nitrogen (about 3.5%), with clouds of sulfuric acid',
+    facts: [
+      'A day on Venus is longer than its year: it spins once in about 243 Earth days but circles the Sun in about 225.',
+      'The air pressure at the surface is about 90 times Earth’s, like being almost a kilometer under the sea.',
+      'Venus is the brightest planet in our sky, often called the “evening star” or “morning star”.',
+      'Radar maps reveal many volcanoes and wide lava plains, and some may still be active.',
+    ],
+    learn: [
+      { q: 'What makes Venus unique?', a: 'It spins backwards compared with most planets, and very slowly. It is similar to Earth in size and gravity, yet it turned out completely different.' },
+      { q: 'Why is Venus pale yellow?', a: 'We see the tops of thick clouds made of sulfuric acid droplets. They reflect sunlight, so they look pale yellow-white, and they hide the surface below.' },
+      { q: 'Why is Venus the hottest planet?', a: 'Its air is mostly carbon dioxide, a greenhouse gas. Sunlight reaches the surface, but the heat cannot escape, so the temperature climbs to about 464 °C, hot enough to melt lead.' },
+      { q: 'Could Venus support life?', a: 'Not on its surface, which is far too hot, with crushing pressure and acid clouds. Some scientists have wondered about the cooler cloud layers high above, but nothing has been found.' },
+    ],
+  },
+  earth: {
+    fact: 'Earth is the only place we know of that has life, and the only planet in our solar system with liquid water on its surface.',
+    intro: 'Earth is our home, the third planet from the Sun. Water covers about 71% of its surface, and its atmosphere and magnetic field protect the life that lives here.',
+    atmosphere: 'About 78% nitrogen and 21% oxygen, with small amounts of argon, carbon dioxide and water vapor',
+    facts: [
+      'Earth is the densest planet in the solar system.',
+      'Earth’s one Moon causes ocean tides and helps keep our planet’s tilt steady.',
+      'Earth’s core of molten iron creates a magnetic field that shields us from harmful particles from the Sun.',
+      'Earth is not a perfect sphere. It bulges slightly at the equator because it spins.',
+      'Most of Earth’s water is salty ocean. Only about 3% is fresh water.',
+    ],
+    learn: [
+      { q: 'What makes Earth unique?', a: 'It has liquid water, a protective atmosphere, a magnetic field and a mild temperature. Together these make it the only known planet with life.' },
+      { q: 'Why does Earth look blue?', a: 'Oceans cover most of its surface, and water absorbs red light while scattering blue light. White clouds and green and brown land add the rest of the colors.' },
+      { q: 'Why is Earth’s temperature just right?', a: 'Earth is at a distance from the Sun where water can stay liquid. Its atmosphere traps just enough heat, a natural greenhouse effect, to keep the average near 15 °C.' },
+      { q: 'Does Earth support life?', a: 'Yes, it is the only world we know that does. Life exists almost everywhere here, from deep oceans to high mountains, because liquid water, energy and the right ingredients are all present.' },
+    ],
+  },
+  mars: {
+    fact: 'Mars is home to Olympus Mons, the tallest volcano in the solar system, roughly two and a half times as tall as Mount Everest.',
+    intro: 'Mars is a cold, dusty desert world, about half as wide as Earth. Its rusty color gives it the name “the Red Planet”, and it is the most explored planet beyond Earth, with robotic rovers roaming its surface.',
+    atmosphere: 'Very thin: about 95% carbon dioxide, 2.8% nitrogen and 2% argon',
+    facts: [
+      'A day on Mars, called a sol, lasts about 24 hours and 37 minutes, very close to an Earth day.',
+      'Mars has two small, lumpy moons named Phobos and Deimos.',
+      'Valles Marineris is a canyon system more than 4,000 km long, about as wide as the United States.',
+      'Dry riverbeds and lake basins show that liquid water once flowed on Mars.',
+      'Dust storms on Mars can cover the whole planet and last for weeks.',
+    ],
+    learn: [
+      { q: 'What makes Mars unique?', a: 'It has the largest volcano and one of the biggest canyons known, ice caps at its poles and signs of ancient rivers. Scientists study it more than any other world in search of clues about past life.' },
+      { q: 'Why is Mars red?', a: 'Its soil is rich in iron. Over billions of years that iron has rusted, the same process that turns old iron red-brown on Earth, coloring the dust and even the sky a rusty orange.' },
+      { q: 'Why is Mars so cold?', a: 'Mars is farther from the Sun than Earth, and its thin air holds very little heat. The average temperature is about −65 °C, although a summer afternoon near the equator can reach about 20 °C.' },
+      { q: 'Could Mars support life?', a: 'Mars may once have been warm and wet enough for tiny microbes. Today its surface is too cold, dry and exposed to radiation, but scientists are searching for signs of past life, or life hidden underground.' },
+    ],
+  },
+  jupiter: {
+    fact: 'The Great Red Spot is a storm about as wide as Earth that has been raging for more than 150 years.',
+    intro: 'Jupiter is the largest planet, with more than twice the mass of all the other planets combined. It is a gas giant made mostly of hydrogen and helium, with no solid surface to stand on.',
+    atmosphere: 'About 90% hydrogen and 10% helium, with traces of methane, ammonia and water vapor',
+    facts: [
+      'More than 1,300 Earths could fit inside Jupiter.',
+      'Jupiter has the shortest day of any planet, spinning once in under 10 hours. This stretches its clouds into bands and makes it bulge at the equator.',
+      'Galileo discovered its four biggest moons, Io, Europa, Ganymede and Callisto, in 1610.',
+      'Europa hides an ocean of liquid water under its icy crust, making it a top target in the search for life.',
+      'Jupiter has faint rings made of dust that are very hard to see.',
+    ],
+    learn: [
+      { q: 'What makes Jupiter unique?', a: 'It is like a miniature solar system: it has the strongest gravity of any planet, a huge magnetic field and a large family of moons. Its gravity also helped shape the asteroid belt.' },
+      { q: 'Why does Jupiter have stripes?', a: 'Fast winds blowing in opposite directions create light zones and dark belts. Different chemicals, such as ammonia ice and sulfur compounds, color the clouds white, orange and brown.' },
+      { q: 'Why is Jupiter so cold?', a: 'It is more than five times farther from the Sun than Earth, so it receives little sunlight. Its cloud tops are about −110 °C, although deep inside, the pressure makes it extremely hot.' },
+      { q: 'How is Jupiter different from Earth?', a: 'Earth is a small rocky planet with a solid surface. Jupiter is a gas giant with no surface: its atmosphere simply gets denser and hotter until it becomes liquid deep down. Jupiter is 11 times wider than Earth, and its year lasts almost 12 Earth years.' },
+      { q: 'Could Jupiter support life?', a: 'Not Jupiter itself, which has no surface and extreme pressure and radiation. But some of its moons, especially Europa, may hide oceans where life could exist.' },
+    ],
+  },
+  saturn: {
+    fact: 'Saturn is so light for its size that it would float if you could find a bathtub big enough to hold it.',
+    intro: 'Saturn is the ringed jewel of the solar system, a gas giant second only to Jupiter in size. Its rings are made of countless pieces of ice and rock, from tiny grains to boulders as big as houses.',
+    atmosphere: 'About 96% hydrogen and 3% helium, with traces of methane and ammonia',
+    facts: [
+      'Saturn’s rings stretch hundreds of thousands of kilometers across, yet are mostly only about 10 meters thick.',
+      'Saturn has more known moons than any other planet.',
+      'Titan, its largest moon, is bigger than Mercury, with a thick atmosphere and lakes of liquid methane and ethane.',
+      'The moon Enceladus shoots fountains of water ice into space from a hidden ocean beneath its surface.',
+      'A six-sided jet stream, shaped like a hexagon, circles Saturn’s north pole.',
+    ],
+    learn: [
+      { q: 'What makes Saturn unique?', a: 'It has the largest and brightest ring system of any planet, it is the least dense planet, and it has a huge number of moons.' },
+      { q: 'Why is Saturn pale gold?', a: 'Its upper clouds contain ammonia ice crystals and haze that give it soft yellow, gold and cream tones. Its storms are calmer than Jupiter’s, so its colors look gentler.' },
+      { q: 'Why is Saturn so cold?', a: 'It is nearly ten times farther from the Sun than Earth, so sunlight is very weak. Its cloud tops are about −140 °C.' },
+      { q: 'Why does Saturn have rings?', a: 'Scientists think the rings are what remains of moons or comets torn apart by Saturn’s gravity, or material that never gathered into a moon. They are mostly water ice, which is why they shine so brightly. Some studies suggest the rings are fairly young, and that they slowly fall toward the planet.' },
+      { q: 'Could Saturn support life?', a: 'Not on Saturn itself, which has no solid surface and is extremely cold. But its moons Enceladus and Titan are among the most exciting places to look for the chemistry of life.' },
+    ],
+  },
+  uranus: {
+    fact: 'Uranus spins tilted about 98 degrees, on its side, so its poles take turns facing the Sun during its 84-year orbit.',
+    intro: 'Uranus is an ice giant, a cold, pale blue-green world made mostly of water, ammonia and methane “ices” around a small rocky core. It was the first planet discovered with a telescope, in 1781.',
+    atmosphere: 'About 83% hydrogen, 15% helium and 2% methane',
+    facts: [
+      'Uranus has the coldest atmosphere of any planet, dropping to about −224 °C.',
+      'Each season at its poles lasts about 21 years.',
+      'It has 13 known faint rings and 29 known moons, named after characters from Shakespeare’s plays.',
+      'Only one spacecraft, Voyager 2 in 1986, has ever visited Uranus.',
+    ],
+    learn: [
+      { q: 'What makes Uranus unique?', a: 'It rolls around the Sun on its side, probably knocked over by a giant collision long ago. It also has the coldest atmosphere of any planet.' },
+      { q: 'Why is Uranus blue-green?', a: 'Methane gas high in its atmosphere absorbs red light and reflects blue-green light back into space.' },
+      { q: 'Why is Uranus so cold?', a: 'It is about 19 times farther from the Sun than Earth, and unlike the other giant planets it gives off very little heat from inside. Cloud tops average about −195 °C.' },
+      { q: 'Could Uranus support life?', a: 'No. It has no solid surface, it is extremely cold, and its air is hydrogen, helium and methane. Some of its moons may hide oceans, but scientists are still studying them.' },
+    ],
+  },
+  neptune: {
+    fact: 'Neptune has the fastest winds in the solar system, reaching more than 2,000 kilometers per hour.',
+    intro: 'Neptune is the farthest planet from the Sun, a deep blue ice giant. It was found in 1846 by mathematics, before anyone saw it through a telescope.',
+    atmosphere: 'About 80% hydrogen, 19% helium and 1.5% methane',
+    facts: [
+      'Neptune takes nearly 165 Earth years to orbit the Sun. It completed its first full orbit since its discovery in 2011.',
+      'Its largest moon, Triton, orbits backwards. It was probably captured from the Kuiper Belt, and it has geysers of nitrogen.',
+      'Only one spacecraft, Voyager 2 in 1989, has ever visited Neptune.',
+      'Neptune has faint rings and 16 known moons.',
+    ],
+    learn: [
+      { q: 'What makes Neptune unique?', a: 'It is the most distant planet and the windiest. It was discovered by calculation before it was observed, and it gives off about 2.6 times more heat than it receives from the Sun.' },
+      { q: 'Why is Neptune such a deep blue?', a: 'As on Uranus, methane absorbs red light. Neptune looks deeper blue because it has less haze, and possibly because of another ingredient we have not yet identified.' },
+      { q: 'Why is Neptune so cold?', a: 'It is about 30 times farther from the Sun than Earth, so it is around −200 °C. Even so, it has an internal heat source that powers its violent winds.' },
+      { q: 'Could Neptune support life?', a: 'No. It has no solid surface, it is extremely cold, and fierce winds blow across it. Its moon Triton is an interesting world to study, but there is no evidence of life there.' },
+    ],
+  },
+};

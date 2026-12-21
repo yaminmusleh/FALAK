@@ -1,0 +1,36 @@
+:root {
+  --bg: #020308;
+  --text: #e9eef9;
+  --muted: rgba(205, 216, 238, 0.62);
+  --line: rgba(190, 208, 255, 0.16);
+  --font-latin: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-latin), var(--font-arabic);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+/* Arabic: Arabic face first; never letter-space or upper-case Arabic (it breaks letter joining) */
+html[lang='ar'] body { font-family: var(--font-arabic), var(--font-latin); }
+:lang(ar) { letter-spacing: 0 !important; text-transform: none !important; }
+
+button { font: inherit; color: inherit; }
