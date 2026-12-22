@@ -82,7 +82,8 @@ export default function App() {
     setPhase('fromSurface');
   }, []);
 
-  const canWalk = Boolean(shownId && SURFACE[shownId]?.walk);
+  const canWalk = Boolean(shownId && (SURFACE[shownId]?.walk || SURFACE[shownId]?.flight));
+  const flightHere = Boolean(shownId && SURFACE[shownId]?.flight);
 
   // Offer a walk once, shortly after the surface map has opened (never on Earth or cloud planets).
   useEffect(() => {
@@ -239,8 +240,8 @@ export default function App() {
       <MapZoomControls visible={onMap} />
       <InfoPanel planetId={shownId} open={phase === 'focused'} canExplore={Boolean(shownTex?.mat)} onExplore={handleExplore} />
       <SurfacePanel planetId={shownId} open={onMap} selMat={selMat} onSelect={handleChip} realEarth={realEarth} onWalk={() => startWalk(marker)} />
-      <WalkPrompt open={promptOpen && onMap} name={shownId ? t(`planets.${shownId}.name`) : ''} onYes={() => startWalk(marker)} onNo={() => setPromptOpen(false)} />
-      <WalkHud visible={walking} planetName={shownId ? t(`planets.${shownId}.name`) : ''} />
+      <WalkPrompt flight={flightHere} open={promptOpen && onMap} name={shownId ? t(`planets.${shownId}.name`) : ''} onYes={() => startWalk(marker)} onNo={() => setPromptOpen(false)} />
+      <WalkHud flight={flightHere} visible={walking} planetName={shownId ? t(`planets.${shownId}.name`) : ''} />
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
       <LoadingScreen />
     </>

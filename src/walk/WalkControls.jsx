@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FOV } from '../scene/constants.js';
-import { terrainHeight, WALK_LOOK } from './terrain.js';
+import { TERRAIN, terrainHeight, WALK_LOOK } from './terrain.js';
 import { setHud, walkState } from './walkState.js';
 
 const EYE = 1.8;
@@ -15,6 +15,7 @@ export default function WalkControls({ planetId, start }) {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const look = WALK_LOOK[planetId];
+  const hasGround = Boolean(TERRAIN[planetId]);
 
   const tmp = useMemo(() => ({ euler: new THREE.Euler(0, 0, 0, 'YXZ'), fwd: new THREE.Vector3(), right: new THREE.Vector3(), wish: new THREE.Vector3(), vel: new THREE.Vector3() }), []);
 
@@ -22,7 +23,7 @@ export default function WalkControls({ planetId, start }) {
   useEffect(() => {
     const x0 = (start?.u ?? 0.5) * 8000, z0 = (start?.v ?? 0.5) * 8000;
     const w = walkState;
-    w.pos.x = x0; w.pos.z = z0; w.pos.y = terrainHeight(planetId, x0, z0) + EYE + 1.5;
+    w.pos.x = x0; w.pos.z = z0; w.pos.y = hasGround ? terrainHeight(planetId, x0, z0) + EYE + 1.5 : 0;
     w.yaw = 0.6; w.pitch = -0.1; tmp.vel.set(0, 0, 0);
     setHud({ locked: false, ground: false });
     camera.fov = 70; camera.updateProjectionMatrix();
@@ -32,7 +33,7 @@ export default function WalkControls({ planetId, start }) {
       walkState.keys.clear(); walkState.stick = { x: 0, y: 0 }; walkState.up = walkState.down = false;
       setHud({ locked: false, ground: false });
     };
-  }, [planetId, start, camera, tmp]);
+  }, [planetId, start, camera, tmp, hasGround]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -44,7 +45,7 @@ export default function WalkControls({ planetId, start }) {
       if (typing(e)) return;
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', ' ', 'c', 'e', 'q', 'shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { w.keys.add(k); e.preventDefault(); }
-      if (k === 'g' && !e.repeat) setHud({ ground: !walkState.ground });
+      if (k === 'g' && !e.repeat && hasGround) setHud({ ground: !walkState.ground });
     };
     const ku = (e) => w.keys.delete(e.key.toLowerCase());
     const lockChange = () => setHud({ locked: document.pointerLockElement === el });
@@ -109,7 +110,7 @@ export default function WalkControls({ planetId, start }) {
       el.style.touchAction = prev;
       el.classList.remove('is-walk');
     };
-  }, [gl]);
+  }, [gl, hasGround]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -126,7 +127,7 @@ export default function WalkControls({ planetId, start }) {
     let v = (k.has(' ') || k.has('e') || w.up ? 1 : 0) - (k.has('c') || k.has('q') || w.down ? 1 : 0);
 
     wish.set(0, 0, 0);
-    if (w.ground) {
+    if (w.ground && hasGround) {
       // walking: move along the horizontal plane only
       const fh = new THREE.Vector3(fwd.x, 0, fwd.z).normalize();
       wish.addScaledVector(fh, f).addScaledVector(right, r);
@@ -141,7 +142,7 @@ export default function WalkControls({ planetId, start }) {
     vel.lerp(wish, 1 - Math.exp(-7 * dt));
     w.pos.x += vel.x * dt; w.pos.y += vel.y * dt; w.pos.z += vel.z * dt;
 
-    if (w.ground) {
+    if (w.ground && hasGround) {
       const gy = terrainHeight(planetId, w.pos.x, w.pos.z) + EYE;
       w.pos.y = THREE.MathUtils.damp(w.pos.y, gy, 12, dt);
     }

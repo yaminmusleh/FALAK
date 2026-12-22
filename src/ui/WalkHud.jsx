@@ -3,7 +3,7 @@ import { useWalkHud, walkState } from '../walk/walkState.js';
 
 const KEYS = [['WASD', 'move'], ['Space / C', 'updown'], ['Shift', 'fast'], ['G', 'ground']];
 
-export default function WalkHud({ visible, planetName }) {
+export default function WalkHud({ visible, planetName, flight }) {
   const { t } = useI18n();
   const hud = useWalkHud();
   const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
@@ -13,7 +13,7 @@ export default function WalkHud({ visible, planetName }) {
       <span className="walkhud__cross" aria-hidden="true" />
       <div className="walkhud__mode">
         <strong>{planetName}</strong>
-        <span>{t(hud.ground ? 'ui.walk.modeGround' : 'ui.walk.modeNoclip')}</span>
+        <span>{t(flight ? 'ui.walk.modeFlight' : hud.ground ? 'ui.walk.modeGround' : 'ui.walk.modeNoclip')}</span>
       </div>
 
       {!touch && !hud.locked && <p className="walkhud__lock">{t('ui.walk.clickToLook')}</p>}
@@ -28,7 +28,7 @@ export default function WalkHud({ visible, planetName }) {
         </>
       ) : (
         <ul className="walkhud__keys">
-          {KEYS.map(([k, label]) => (
+          {KEYS.filter(([, label]) => !(flight && label === 'ground')).map(([k, label]) => (
             <li key={k}><kbd>{k}</kbd><span>{t(`ui.walk.keys.${label}`)}</span></li>
           ))}
           <li><kbd>Esc</kbd><span>{t('ui.walk.keys.release')}</span></li>

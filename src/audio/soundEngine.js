@@ -193,20 +193,23 @@ function stopAmbient() {
 }
 
 let walkAmb = null;
-function startWalk(kind) {
+function startWalk(planetId) {
   if (!ctx || walkAmb) return;
+  const kind = ['jupiter', 'saturn', 'uranus', 'neptune'].includes(planetId) ? 'cloud' : planetId;
   const g = ctx.createGain(); g.gain.value = 0;
   const nodes = [];
-  if (kind === 'mars') {
-    // thin, low wind: filtered noise with a slow swell
+  if (kind === 'mars' || kind === 'venus' || kind === 'cloud') {
+    // wind: filtered noise with a slow swell (Venus: a heavy low roar, clouds: a wide rushing hiss)
+    const cut = kind === 'venus' ? 160 : kind === 'cloud' ? 900 : 420;
+    const level = kind === 'venus' ? 0.26 : kind === 'cloud' ? 0.2 : 0.16;
     const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 4); src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.6;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; lp.Q.value = 0.6;
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
     const lg = ctx.createGain(); lg.gain.value = 0.35;
     lfo.connect(lg); lg.connect(g.gain);
     src.connect(lp); lp.connect(g); lfo.start(); src.start();
     nodes.push(src, lfo);
-    g.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 3);
+    g.gain.linearRampToValueAtTime(level, ctx.currentTime + 3);
   } else {
     // no air on Mercury: only a faint, deep hum
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 52;

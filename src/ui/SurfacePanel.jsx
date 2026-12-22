@@ -23,10 +23,10 @@ export default function SurfacePanel({ planetId, open, selMat, onSelect, realEar
           <h2 id="surface-title" className="panel__name panel__name--sm">{t(clouds ? 'ui.surface.titleClouds' : 'ui.surface.title', { name })}</h2>
         </header>
 
-        {info.walk && (
+        {(info.walk || info.flight) && (
           <button type="button" className="cta cta--sm" onClick={onWalk}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" /><path d="M9 21l2-6 3 2v4M11 15l-1-5 4-2 3 4M10 10l-3 2" /></svg>
-            <span>{t('ui.walk.button')}</span>
+            <span>{t(info.flight ? 'ui.walk.flightButton' : 'ui.walk.button')}</span>
           </button>
         )}
 

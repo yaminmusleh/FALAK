@@ -7,6 +7,10 @@ export const TERRAIN = {
     fbm: [{ f: 0.0025, a: 180, o: 5, off: [0, 0] }, { f: 0.012, a: 22, o: 3, off: [40, 40] }],
     crater: [{ f: 0.004, a: 14, seed: 1 }],
   },
+  venus: {
+    fbm: [{ f: 0.002, a: 90, o: 5, off: [10, 20] }, { f: 0.015, a: 14, o: 4, off: [70, 30] }],
+    crater: [{ f: 0.003, a: 8, seed: 4 }],
+  },
   mercury: {
     fbm: [{ f: 0.003, a: 120, o: 5, off: [0, 0] }],
     crater: [{ f: 0.0035, a: 34, seed: 1 }, { f: 0.012, a: 9, seed: 2 }, { f: 0.04, a: 2, seed: 3 }],
@@ -21,6 +25,30 @@ export const WALK_LOOK = {
     ambient: [0.34, 0.26, 0.22], sun: { elev: 40, az: 35, color: [1.0, 0.93, 0.82], intensity: 1.0, size: 0.012, glow: 0.9 },
     ground: { a: [0.42, 0.24, 0.16], b: [0.78, 0.5, 0.33], rock: [0.3, 0.2, 0.16] },
     stars: false, speed: 22, rocks: 700,
+  },
+  venus: {
+    sky: { zenith: [0.6, 0.4, 0.17], horizon: [0.86, 0.6, 0.3], below: [0.8, 0.55, 0.27] },
+    fog: { color: [0.78, 0.54, 0.27], density: 0.0028 },
+    ambient: [0.5, 0.34, 0.17], sun: { elev: 55, az: 20, color: [1.0, 0.8, 0.5], intensity: 0.7, size: 0.045, glow: 1.0 },
+    ground: { a: [0.2, 0.14, 0.1], b: [0.46, 0.3, 0.18], rock: [0.15, 0.11, 0.09] },
+    stars: false, speed: 20, rocks: 800,
+  },
+  // Gas and ice giants: no ground, so you fly through the cloud layers (see CloudWorld.jsx)
+  jupiter: {
+    cloud: { zenith: [0.62, 0.48, 0.36], horizon: [0.92, 0.78, 0.58], lit: [1.0, 0.9, 0.72], shade: [0.5, 0.3, 0.19], deep: [0.18, 0.08, 0.05], bands: 0.9, sun: { elev: 35, az: 30 } },
+    speed: 70,
+  },
+  saturn: {
+    cloud: { zenith: [0.7, 0.62, 0.46], horizon: [0.94, 0.86, 0.66], lit: [1.0, 0.94, 0.78], shade: [0.55, 0.46, 0.32], deep: [0.2, 0.15, 0.08], bands: 0.45, sun: { elev: 30, az: 20 } },
+    speed: 70,
+  },
+  uranus: {
+    cloud: { zenith: [0.32, 0.62, 0.72], horizon: [0.7, 0.9, 0.93], lit: [0.92, 1.0, 1.0], shade: [0.36, 0.6, 0.68], deep: [0.04, 0.13, 0.2], bands: 0.2, sun: { elev: 28, az: 10 } },
+    speed: 60,
+  },
+  neptune: {
+    cloud: { zenith: [0.04, 0.1, 0.42], horizon: [0.3, 0.5, 0.9], lit: [0.72, 0.84, 1.0], shade: [0.1, 0.2, 0.55], deep: [0.01, 0.03, 0.14], bands: 0.35, sun: { elev: 25, az: 40 } },
+    speed: 90,
   },
   mercury: {
     sky: { zenith: [0, 0, 0], horizon: [0, 0, 0], below: [0, 0, 0] },

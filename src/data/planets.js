@@ -29,11 +29,11 @@ export const PLANET_STATS = {
 // swatches[i] is the colour chip for material id i (ids match the generator in textures/planetGen.js).
 export const SURFACE = {
   mercury: { kind: 'solid', walk: true, swatches: ['#8d867c', '#5d5853', '#b9b1a5', '#dbe7f0'] },
-  venus: { kind: 'clouds', swatches: ['#f0e2b0', '#c9a45a'] },
+  venus: { kind: 'clouds', walk: true, swatches: ['#f0e2b0', '#c9a45a'] },
   earth: { kind: 'solid', swatches: ['#06204f', '#1a6a96', '#eef4f8', '#2f6a35', '#8f9b4a', '#d4b479', '#7a6a58', '#8b8870'] },
   mars: { kind: 'solid', walk: true, swatches: ['#c27a4c', '#5d3a2c', '#eee9e4', '#8f5a3e'] },
-  jupiter: { kind: 'clouds', swatches: ['#efe0c0', '#8a5a3e', '#b9482c', '#9a948a'] },
-  saturn: { kind: 'clouds', swatches: ['#e8d6a0', '#a8895c', '#9b9684'] },
-  uranus: { kind: 'clouds', swatches: ['#9ed2dc', '#c4eaee'] },
-  neptune: { kind: 'clouds', swatches: ['#3556b8', '#142a78', '#dbe8ff'] },
+  jupiter: { kind: 'clouds', flight: true, swatches: ['#efe0c0', '#8a5a3e', '#b9482c', '#9a948a'] },
+  saturn: { kind: 'clouds', flight: true, swatches: ['#e8d6a0', '#a8895c', '#9b9684'] },
+  uranus: { kind: 'clouds', flight: true, swatches: ['#9ed2dc', '#c4eaee'] },
+  neptune: { kind: 'clouds', flight: true, swatches: ['#3556b8', '#142a78', '#dbe8ff'] },
 };

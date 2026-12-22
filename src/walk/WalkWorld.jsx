@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import Starfield from '../scene/Starfield.jsx';
 import { WALK_LOOK, terrainGLSL } from './terrain.js';
+import CloudWorld from './CloudWorld.jsx';
 import { walkState } from './walkState.js';
 
 const toVec3 = (a) => new THREE.Vector3(...a);
@@ -124,7 +125,7 @@ function polarGrid(rings, sectors, maxR, power) {
   const idx = [];
   for (let i = 0; i < rings; i++) for (let j = 0; j < sectors; j++) {
     const a = i * sectors + j, b = i * sectors + ((j + 1) % sectors), c = (i + 1) * sectors + j, d = (i + 1) * sectors + ((j + 1) % sectors);
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c); // counter-clockwise seen from above (+Y), so the ground faces the sky
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -133,6 +134,10 @@ function polarGrid(rings, sectors, maxR, power) {
 }
 
 export default function WalkWorld({ planetId, quality }) {
+  return WALK_LOOK[planetId].cloud ? <CloudWorld planetId={planetId} quality={quality} /> : <GroundWorld planetId={planetId} quality={quality} />;
+}
+
+function GroundWorld({ planetId, quality }) {
   const look = WALK_LOOK[planetId];
   const camera = useThree((s) => s.camera);
   const skyRef = useRef();
@@ -152,7 +157,7 @@ export default function WalkWorld({ planetId, quality }) {
     geo: polarGrid(quality.tier === 'mobile' ? 110 : 150, quality.tier === 'mobile' ? 160 : 256, 3200, 2.2),
     mat: new THREE.ShaderMaterial({
       uniforms: { ...shared, uCenter: { value: new THREE.Vector2() }, uColA: { value: toVec3(look.ground.a) }, uColB: { value: toVec3(look.ground.b) }, uRock: { value: toVec3(look.ground.rock) } },
-      vertexShader: TERRAIN_VERT(planetId), fragmentShader: TERRAIN_FRAG,
+      vertexShader: TERRAIN_VERT(planetId), fragmentShader: TERRAIN_FRAG, side: THREE.DoubleSide,
     }),
   }), [planetId, shared, look, quality.tier]);
 
